@@ -25,12 +25,12 @@ with sqlite3.connect(root/"conversations/ci.db") as db:
     name = b"gemini-4-neon"
     model = bytes([154,1,len(name)])+name
     db.execute("INSERT INTO gen_metadata VALUES(0,?)",(bytes([10,len(model)])+model,))
-    db.execute("INSERT INTO steps VALUES(0,?)",(bytes.fromhex("0a0208014a0410071803"),))
+    db.execute("INSERT INTO steps VALUES(0,?)",(bytes.fromhex("0a0208014a06100718034802"),))
 with sqlite3.connect(root/"conversation_summaries.db") as db:
     db.execute("CREATE TABLE conversation_summaries (conversation_id TEXT,title TEXT)")
     db.execute("INSERT INTO conversation_summaries VALUES('ci','Release test')")
 PY
-curl -fsS http://127.0.0.1:18742/usage.json | python3 -c 'import sys,json; d=json.load(sys.stdin); assert d["rows"]==[[1,"gemini-4-neon",7,3,0,0,"ci"]] and d["titles"]["ci"]=="Release test" and not d["issues"],d'
+curl -fsS http://127.0.0.1:18742/usage.json | python3 -c 'import sys,json; d=json.load(sys.stdin); assert d["rows"]==[[1,"gemini-4-neon",7,3,0,0,2,"ci"]] and d["titles"]["ci"]=="Release test" and not d["issues"],d'
 curl -fsS http://127.0.0.1:18742/ > "$stage/page"
 grep -q 'id="rankPanel"' "$stage/page"
 pgrep -x UsageOrb

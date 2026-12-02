@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 ROOT = Path.home() / ".gemini/antigravity/conversations"
 PORT = 18742
 cache = {}
+title_cache = {}
 
 
 def varint(data, offset):
@@ -72,8 +73,8 @@ def read_db(path, *, immutable=False):
                 step = fields(blob, {1, 9, 20})
                 if 9 not in step:
                     continue
-                usage = fields(step[9], {2, 3, 4, 5, 11})
-                tokens = [usage.get(k, 0) for k in (2, 3, 5, 4)]
+                usage = fields(step[9], {2, 3, 4, 5, 9, 11})
+                tokens = [usage.get(k, 0) for k in (2, 3, 5, 4, 9)]
                 if not any(tokens):
                     continue
                 stamp = fields(step[1], {1, 2})
@@ -103,9 +104,29 @@ def signature(path):
     return stat.st_ino, stat.st_size, stat.st_mtime_ns, log_state
 
 
-def refresh_db(path, before):
+def read_titles(path, *, immutable=False):
+    uri = path.as_uri() + ("?mode=ro&immutable=1" if immutable else "?mode=ro")
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        columns = {row[1] for row in db.execute("PRAGMA table_info(conversation_summaries)")}
+        parent = "parent_conversation_id" if "parent_conversation_id" in columns else "NULL"
+        records = list(db.execute(f"SELECT conversation_id, title, {parent} FROM conversation_summaries"))
+        titles = {key: title for key, title, _ in records}
+        parents = {key: ancestor for key, _, ancestor in records}
+        original_titles = titles.copy()
+        for key, title, ancestor in records:
+            visited = {key}
+            while not title and ancestor and ancestor not in visited:
+                visited.add(ancestor)
+                title = original_titles.get(ancestor)
+                ancestor = parents.get(ancestor)
+            if not titles[key] and title:
+                titles[key] = f"{title} · 子线程 {key[:8]}"
+        return titles
+
+
+def refresh_db(path, before, reader=read_db):
     try:
-        return read_db(path)
+        return reader(path)
     except sqlite3.OperationalError:
         # A closed WAL-mode DB can lack its sidecars. Read a private, stable
         # copy so SQLite can initialize sidecars without touching the source.
@@ -117,7 +138,7 @@ def refresh_db(path, before):
             shutil.copyfile(path, copy)
             if signature(path) != before or journal.exists():
                 raise sqlite3.OperationalError("会话库正在更新")
-            return read_db(copy, immutable=True)
+            return reader(copy, immutable=True)
 
 
 def snapshot():
@@ -139,14 +160,15 @@ def snapshot():
                 issues.append(f"{cache[path][2]} 条记录解析失败")
         else:
             issues.append("用量数据不完整")
-    titles = {}
     summary = ROOT.parent / "conversation_summaries.db"
-    if summary.exists():
-        try:
-            with closing(sqlite3.connect(summary.as_uri() + "?mode=ro", uri=True)) as db:
-                titles = dict(db.execute("SELECT conversation_id, title FROM conversation_summaries"))
-        except sqlite3.Error:
-            issues.append("部分线程标题暂时无法读取")
+    try:
+        current = signature(summary)
+        if summary not in title_cache or title_cache[summary][0] != current:
+            title_cache[summary] = current, refresh_db(summary, current, read_titles)
+    except (sqlite3.Error, OSError):
+        if paths:
+            issues.append("线程标题暂时无法更新")
+    titles = title_cache.get(summary, (None, {}))[1]
     return dict(rows=rows, titles=titles, databases=len(paths), issues=issues)
 
 
