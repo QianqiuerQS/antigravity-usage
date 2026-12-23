@@ -5,12 +5,13 @@ version=${RELEASE_VERSION:-1.3.2}
 mkdir -p dist
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-bundle="$stage/Antigravity Usage.app"
+bundle="$stage/AI Usage.app"
 contents="$bundle/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 python3 -m PyInstaller --noconfirm --onefile --name UsageBackend --add-data "$PWD/index.html:." \
   --specpath "$stage" --workpath "$stage/work" --distpath "$contents/MacOS" app.py
 cp packaging/Info.plist "$contents/"
+cp packaging/AppIcon.icns "$contents/Resources/AppIcon.icns"
 /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $version" "$contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Add :CFBundleVersion string 1' "$contents/Info.plist"
 arch=$(uname -m)
@@ -22,4 +23,4 @@ installer="$stage/installer"
 mkdir "$installer"
 mv "$bundle" "$installer/"
 ln -s /Applications "$installer/Applications"
-hdiutil create -ov -format UDZO -volname "Antigravity Usage" -srcfolder "$installer" "dist/Antigravity-Usage-macOS-$arch.dmg"
+hdiutil create -ov -format UDZO -volname "AI Usage" -srcfolder "$installer" "dist/AI-Usage-macOS-$arch.dmg"

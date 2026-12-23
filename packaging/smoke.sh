@@ -3,11 +3,11 @@
 set -euo pipefail
 stage=$(mktemp -d)
 mkdir "$stage/mount"
-hdiutil attach -readonly -nobrowse -mountpoint "$stage/mount" dist/Antigravity-Usage-macOS-"$(uname -m)".dmg
+hdiutil attach -readonly -nobrowse -mountpoint "$stage/mount" dist/AI-Usage-macOS-"$(uname -m)".dmg
 test "$(readlink "$stage/mount/Applications")" = /Applications
-ditto "$stage/mount/Antigravity Usage.app" "$stage/Antigravity Usage.app"
+ditto "$stage/mount/AI Usage.app" "$stage/AI Usage.app"
 hdiutil detach "$stage/mount"
-app="$stage/Antigravity Usage.app"
+app="$stage/AI Usage.app"
 codesign --verify --deep --strict "$app"
 for binary in UsageOrb UsageBackend; do
   lipo "$app/Contents/MacOS/$binary" -verify_arch "$(uname -m)"

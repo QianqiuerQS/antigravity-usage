@@ -83,7 +83,7 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
         web.setValue(false,forKey:"drawsBackground")
         web.navigationDelegate = self
         window.contentView = web
-        window.title = "Antigravity 用量悬浮球"
+        window.title = "AI Usage 悬浮球"
         window.backgroundColor = .clear
         window.isOpaque = false
         window.hasShadow = false
@@ -110,14 +110,14 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
         let bounds = (window.screen ?? NSScreen.main)!.visibleFrame
         let panel = RankingPanel(contentRect: NSRect(x:0, y:0, width:min(760,bounds.width), height:min(520,bounds.height-32)),
                             styleMask:[.borderless,.resizable], backing:.buffered, defer:false)
-        panel.title = "Antigravity 用量排行"
+        panel.title = "AI Usage 排行"
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
         panel.minSize = NSSize(width:560,height:340)
         panel.isReleasedWhenClosed = false
         panel.level = .floating
-        panel.hidesOnDeactivate = false
+        panel.hidesOnDeactivate = true
         panel.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
         let left = window.frame.minX - panel.frame.width - 8
         let x = left >= bounds.minX ? left : window.frame.maxX + 8
@@ -145,7 +145,7 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
             return
         }
         var size = NSSize(width:132,height:132)
-        if action == "expand" { settingsOpen = true; size = NSSize(width:320,height:378) }
+        if action == "expand" { settingsOpen = true; size = NSSize(width:320,height:420) }
         if action == "collapse" { settingsOpen = false }
 
         if let bounds = window.screen?.visibleFrame {
@@ -164,6 +164,7 @@ class Orb: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
         if action != "collapse" { NSApp.activate(ignoringOtherApps:true);window.makeKeyAndOrderFront(nil) }
     }
     func applicationDidResignActive(_ notification: Notification) {
+        rankPanel?.orderOut(nil)
         guard settingsOpen else { return }
         self.web.evaluateJavaScript("expand(false)")
     }

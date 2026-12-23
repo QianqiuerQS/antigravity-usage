@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Antigravity 用量</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI Usage</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#192d29;font:15px Inter,-apple-system,"PingFang SC",sans-serif}main{max-width:1180px;margin:auto;padding:54px 5vw}header,section,details{margin-bottom:22px}h1{letter-spacing:-2px;font-size:clamp(32px,5vw,56px);margin:4px 0 12px}p,label,small{color:#566960}section,details{background:white;border:1px solid #d9dfd7;border-radius:16px;padding:24px}form,.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:end}label{display:grid;gap:6px}input,button{font:inherit;border:1px solid #abbdb3;border-radius:8px;padding:9px;background:white;color:inherit}button{cursor:pointer;background:#184e42;color:white}.stats{padding:24px;background:#193f36;color:#fff;border-radius:16px;margin:20px 0}.stats div{flex:1;min-width:130px}.stats b{display:block;font-size:clamp(20px,3vw,34px);margin-top:5px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:12px 8px;border-bottom:1px solid #e1e7e2}th{font-size:13px;color:#5a6c62}th:first-child,td:first-child{text-align:left}h2{font-size:21px;margin:0 0 12px}summary{cursor:pointer;font-weight:650}a{color:#176353}#msg{color:#8d401d}meter{width:72px;accent-color:#388771}
 .stamp{display:flex;gap:6px;align-items:stretch;min-width:0}
@@ -33,7 +33,19 @@ body.floating { background:transparent; color-scheme:dark; overflow:hidden }
  background:repeating-conic-gradient(from 0deg,transparent 0 3deg,#a2d9e0aa 3deg 5deg,transparent 5deg 10deg);
  -webkit-mask:radial-gradient(closest-side,transparent 94%,black 95%);pointer-events:none }
 #bubble::after { content:"";position:absolute;inset:10px;border-radius:50%;border:1px solid #c2eaff20;pointer-events:none }
-#bubble small { color:#a8d3df;font:600 9px Inter,-apple-system,sans-serif;letter-spacing:2px }
+#bubble > small { color:#a8d3df;font:600 9px Inter,-apple-system,sans-serif;letter-spacing:2px }
+#sourceBalances { display:grid;gap:2px;width:95px;position:relative;z-index:1;font-variant-numeric:tabular-nums }
+.sourceBalance { display:flex;align-items:baseline;justify-content:space-between;gap:4px;line-height:1.1 }
+.sourceBalance small { font:600 8px Inter,-apple-system,sans-serif;letter-spacing:0;color:#a8d3df;white-space:nowrap }
+.sourceBalance b { font:600 12px Inter,-apple-system,sans-serif;letter-spacing:-.01em;color:#f3fbff;white-space:nowrap }
+#sourceBalances[data-count="4"] { width:88px;gap:1px }
+#sourceBalances[data-count="4"] .sourceBalance small { font-size:6.5px }
+#sourceBalances[data-count="4"] .sourceBalance b { font-size:10px }
+.sourceBalance[data-source="antigravity"] small { color:#9fe4dd }
+.sourceBalance[data-source="codex"] small { color:#b9c7ff }
+.sourceBalance[data-source="deepseek"] small { color:#f0ceb8 }
+.sourceBalance[data-source="pi"] small { color:#e5c3ff }
+.bubbleError { font:600 10px Inter,-apple-system,sans-serif;line-height:1.3;color:#ffd5c7;text-align:center;padding:0 5px }
 #balance { font:550 23px Inter,-apple-system,sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums;text-shadow:0 2px 5px #040b16 }
 .orbit { position:absolute;inset:0;pointer-events:none;z-index:-1;animation:orbit 36s linear infinite }
 .orbit i { position:absolute;display:block;border-radius:50%;background:var(--ink);box-shadow:0 0 3px var(--ink) }
@@ -87,15 +99,47 @@ body.floating { background:transparent; color-scheme:dark; overflow:hidden }
 #rankPanel output{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:8px 0 6px}
 #rankPanel output strong{font-size:32px;letter-spacing:-1.4px;font-weight:500;color:#c3f3e5}
 #rankPanel output small{color:#a7b9c6;font-size:14px}
-</style><main><header><h1>Antigravity 用量</h1><p id="status">正在读取本机会话…</p></header>
+.sourceStats { display:flex;gap:14px;flex-wrap:wrap;margin:20px 0 10px }
+.sourceStat { flex:1;min-width:155px;padding:18px 20px;border-radius:16px;background:#193f36;color:#fff }
+.sourceStat small { display:block;color:#b7d4c8;font-size:13px;font-weight:650;letter-spacing:.02em }
+.sourceStat b { display:block;font-size:clamp(22px,2.8vw,32px);line-height:1.2;letter-spacing:-.02em;margin:5px 0 2px;font-variant-numeric:tabular-nums }
+.sourceStat span { display:block;color:#b7d4c8;font-size:13px;font-variant-numeric:tabular-nums }
+.sourceStat[data-source="antigravity"] small { color:#a5e5df }
+.sourceStat[data-source="codex"] small { color:#b9c7ff }
+.sourceStat[data-source="deepseek"] small { color:#f0ceb8 }
+.sourceStat[data-source="pi"] small { color:#e5c3ff }
+.statsFoot { margin:0 2px 22px;color:#566960;font-size:14px;font-variant-numeric:tabular-nums }
+.statsFoot b { color:#193f36 }
+.homeSourcePicker { display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 2px 14px;color:#566960;font-size:13px }
+.homeSourcePicker strong { font-weight:600 }
+.sourceChecks { display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px }
+.sourceChecks label { display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px }
+.sourceChecks input { accent-color:#388771;margin:0 }
+#settings .homeSourcePicker { display:block;margin:0;padding:0;border:0;color:#a9c1d1;font-size:11px }
+#settings .homeSourcePicker legend { padding:0;margin-bottom:5px;color:#a9c1d1;font-size:11px;text-align:left }
+#settings .sourceChecks { gap:5px 10px }
+#settings .sourceChecks label { display:inline-flex;align-items:center;gap:4px;color:#c6d8e0;font-size:11px }
+#settings .sourceChecks input { accent-color:#a5e5df }
+</style><main><header><h1>AI Usage</h1><p id="status">正在读取本机会话…</p></header>
 <section><form id="filters"><label>开始时间（北京时间）<span class="stamp"><input id="start" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/01 11:00:23，秒可省略"><button type="button" class="calBtn" data-target="start" title="选择日期" aria-label="选择日期">▦</button></span></label><label>截止时间（北京时间，不含）<span class="stamp"><input id="end" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/24 12:30:00，秒可省略"><button type="button" class="calBtn" data-target="end" title="选择日期" aria-label="选择日期">▦</button></span></label><button type="submit">应用时段</button><button type="button" id="today">今天</button><button type="button" id="all">全部时间</button><button type="button" id="reload">刷新数据</button></form><p id="range"></p><div id="msg" role="status"></div></section>
-<div class="stats"><div>累计 token<b id="total">—</b></div><div>模型响应数<b id="count">—</b></div><div>按量参考价值 · USD<b id="cost">—</b></div></div>
+<div class="sourceStats" id="sourceStats"></div>
+<div class="homeSourcePicker"><strong>首页显示来源</strong><span class="sourceChecks" data-source-checks></span></div>
+<p class="statsFoot">全部来源合计 <b id="total">—</b> token · <b id="count">—</b> 个响应 · 按量参考价值 <b id="cost">—</b></p>
 <section><h2>模型使用明细</h2><div class="scroll"><table><thead><tr><th>模型</th><th>用量占比</th><th>响应</th><th>输入</th><th>输出</th><th>缓存读</th><th>缓存写</th><th>估算 USD</th></tr></thead><tbody id="usage"></tbody></table></div></section>
-<details><summary>模型价格与计算口径</summary><p>2026-12-19 核对 · 全球标准在线推理参考价，单位为美元 / 百万 token。按响应时间估算，Helium 包含 gemini-helium 和 gemini-4-helium。套餐内用量也计入估值，实际账单取决于套餐、超额设置与折扣。</p><div class="scroll"><table><thead><tr><th>模型</th><th>输入</th><th>输出</th><th>缓存读</th></tr></thead><tbody id="prices"></tbody></table></div><p>Carbon、Argon 按响应日期估价。按北京时间划分，2026 年 12 月 1 日前采用折后价，之后采用标准价。Google Cloud 通过抵扣额提供优惠。Flash 3.6–3.8 使用截至 12 月 31 日的公布价。Gemini 3.1 Pro 超过 20 万输入 token 使用长上下文费率。Orchestrator 按记录中的实际执行模型计量。缓存写入期限未知时不估算该响应价格。</p><a href="https://cloud.google.com/model-garden/pricing">Google 模型定价</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage">Claude 参考价</a> · <a href="https://antigravity.google/docs/plans">套餐与额度</a></details></main>
+<details><summary>模型价格与计算口径</summary><p>2026-12-21 核对 · 全球标准在线推理参考价，单位为美元 / 百万 token。按响应时间估算，Helium 包含 gemini-helium 和 gemini-4-helium。套餐内用量也计入估值，实际账单取决于套餐、超额设置与折扣。OpenAI / Codex 模型在单次输入超过 272K token 时按长上下文费率；DeepSeek 模型分高峰和空闲，空闲按高峰 5 折（周末及工作日北京时间 9–12、14–18 点之外，未扣法定节假日）；Codex 的 Guardian review 线程会自动忽略，不加入统计。</p><div class="scroll"><table><thead><tr><th>模型</th><th>输入</th><th>输出</th><th>缓存读</th></tr></thead><tbody id="prices"></tbody></table></div><p>Carbon、Argon 按响应日期估价。按北京时间划分，2026 年 12 月 1 日前采用折后价，之后采用标准价。Google Cloud 通过抵扣额提供优惠。Flash 3.6–3.8 使用截至 12 月 31 日的公布价。Gemini 3.1 Pro 超过 20 万输入 token 使用长上下文费率。Orchestrator 按记录中的实际执行模型计量。缓存写入期限未知时不估算该响应价格。</p><a href="https://cloud.google.com/model-garden/pricing">Google 模型定价</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/quotas-and-pay-as-you-go-usage">Claude 参考价</a> · <a href="https://antigravity.google/docs/plans">套餐与额度</a> · <a href="https://developers.openai.com/api/docs/pricing">OpenAI 模型定价</a> · <a href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek 模型定价</a></details></main>
 <script>
 const el=id=>document.getElementById(id);
 const stamp=v=>v?v.replace('T',' ').replaceAll('-','/'):'';
 const stampIds=['start','end','since','rankStart','until'];
+function usageUrl(start,end){
+ const params=new URLSearchParams();
+ const from=start?Date.parse(start+'+08:00')/1000:NaN;
+ const to=end?Date.parse(end+'+08:00')/1000:NaN;
+ if(Number.isFinite(from))params.set('start',String(from));
+ if(Number.isFinite(to))params.set('end',String(to));
+ const query=params.toString();
+ return '/usage.json'+(query?'?'+query:'');
+}
 function parseStamp(raw){
  const m=String(raw??'').trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
  if(!m)return null;
@@ -114,7 +158,75 @@ document.addEventListener('change',e=>{
 const rates={
 'gemini-4-neon':[3,15,.15],'gemini-4-carbon':[4,20,.2],'gemini-4-helium':[1.5,7.5,.075],'gemini-4-argon':[4,20,.2],'gemini-4-hydrogen':[1.5,7.5,.075],
 'gemini-3.8-flash':[.75,3.75,.075],'gemini-3.7-flash':[.75,3.75,.075],'gemini-3.6-flash':[.75,3.75,.075],'gemini-3.1-pro':[2,12,.2],
-'gpt-oss-120b':[.09,.36,null],'claude-opus-5-5':[4,20,.2],'claude-sonnet-5-5':[2,10,.2],'claude-opus-4-6':[5,25,.5],'claude-sonnet-4-6':[3,15,.3]};
+'gpt-oss-120b':[.09,.36,null],'claude-opus-5-5':[4,20,.2],'claude-sonnet-5-5':[2,10,.2],'claude-opus-4-6':[5,25,.5],'claude-sonnet-4-6':[3,15,.3],
+'gpt-6.3-astra':[8,40,.4],'gpt-6.2-astra':[8,40,.4],'gpt-6.2-sol':[2,10,.1],'gpt-6.1-terra':[1,5,.05],'gpt-6.1-sol':[2,10,.1],
+'gpt-6-astra':[10,50,1],'gpt-6-sol':[2,10,.2],'gpt-6-luna':[.1,.5,.01],'gpt-5.6-sol':[5,30,.5],'gpt-5.6-terra':[2,12,.2],
+'gpt-5.6-luna':[.2,1.2,.02],'gpt-5.5':[5,30,.5],'gpt-5.4':[2.5,15,.25],'gpt-5.3-codex':[1.75,14,.175],'gpt-5-codex':[1.25,10,.125],
+'deepseek-flash':[.3,1.2,.006],'deepseek-v4-pro':[1.32,3.96,.044]};
+const longRates={
+'gpt-6.3-astra':[16,60,.8],'gpt-6.2-astra':[16,60,.8],'gpt-6.2-sol':[4,15,.2],'gpt-6.1-terra':[2,7.5,.1],'gpt-6.1-sol':[4,15,.2],
+'gpt-6-astra':[20,75,2],'gpt-6-sol':[4,15,.4],'gpt-6-luna':[.2,.75,.02],'gpt-5.6-sol':[10,45,1],'gpt-5.6-terra':[4,18,.4],
+'gpt-5.6-luna':[.4,1.8,.04],'gpt-5.5':[10,45,1],'gpt-5.4':[5,22.5,.5]};
+function deepseekRate(name,time){
+ const date=new Date(time*1000),day=date.getUTCDay(),hour=date.getUTCHours();
+ const peak=day>=1&&day<=5&&((hour>=1&&hour<4)||(hour>=6&&hour<10));
+ const base=rates[name];
+ return peak?base:base.map(value=>value/2);
+}
+const sourceLabels={antigravity:'Antigravity',codex:'Codex',deepseek:'DeepSeek',pi:'Pi'};
+function sourceName(source){return sourceLabels[source]||source;}
+const sourceOrder=['antigravity','codex','deepseek','pi'];
+const defaultHomeSources=sourceOrder.filter(source=>source!=='pi');
+function loadHomeSources(){
+ try{
+  const stored=JSON.parse(localStorage.getItem('homeSources')||'null');
+  if(Array.isArray(stored)){
+   const selected=sourceOrder.filter(source=>stored.includes(source));
+   if(selected.length)return selected;
+  }
+ }catch(error){}
+ return defaultHomeSources.slice();
+}
+let homeSources=loadHomeSources();
+function syncHomeSourceChecks(){
+ for(const box of document.querySelectorAll('[data-source-checks] input[type=checkbox]')) box.checked=homeSources.includes(box.value);
+}
+function renderHomeSourceChecks(){
+ for(const host of document.querySelectorAll('[data-source-checks]')){
+  host.replaceChildren();
+  for(const source of sourceOrder){
+   const label=document.createElement('label');
+   const input=document.createElement('input');
+   input.type='checkbox';input.value=source;input.checked=homeSources.includes(source);
+   label.append(input,' ',sourceName(source));
+   host.append(label);
+  }
+ }
+}
+function setHomeSources(next){
+ const selected=sourceOrder.filter(source=>next.includes(source));
+ if(!selected.length)return false;
+ homeSources=selected;
+ try{localStorage.setItem('homeSources',JSON.stringify(selected));}catch(error){}
+ syncHomeSourceChecks();
+ if(currentSourceTotals)renderSourceBreakdown(currentSourceTotals);
+ return true;
+}
+document.addEventListener('change',event=>{
+ const input=event.target.closest?.('input[type=checkbox]');
+ if(!input||!input.closest('[data-source-checks]'))return;
+ const next=[...input.closest('[data-source-checks]').querySelectorAll('input:checked')].map(box=>box.value);
+ if(!setHomeSources(next))input.checked=true;
+});
+window.addEventListener('storage',event=>{
+ if(event.key!=='homeSources')return;
+ homeSources=loadHomeSources();
+ syncHomeSourceChecks();
+ if(currentSourceTotals)renderSourceBreakdown(currentSourceTotals);
+});
+function sourceOf(thread){
+ return (data.sources&&data.sources[String(thread)])||(/^c\d+$/.test(String(thread))?'codex':/^d\d+$/.test(String(thread))?'deepseek':/^p\d+$/.test(String(thread))?'pi':'antigravity');
+}
 function tableRow(table,values){
  const row=el(table).insertRow();
  for(const v of values) row.insertCell().textContent=v;
@@ -122,15 +234,22 @@ function tableRow(table,values){
 }
 function modelName(raw){
  const name=raw.replace(/-(high|medium|low|xhigh)$/,'');
- return name.replace(/^gemini-(?:4-)?(carbon|helium)(?:-tiered)?(?:-minimal)?$/, 'gemini-4-$1');
+ const normalized=name.replace(/^gemini-(?:4-)?(carbon|helium)(?:-tiered)?(?:-minimal)?$/, 'gemini-4-$1');
+ return normalized.replace(/^deepseek-v4-flash$/,'deepseek-flash');
 }
 const discounted = new Set(['gemini-4-carbon','gemini-4-argon']);
 const december = Date.parse('2026-12-01T00:00:00+08:00') / 1000;
 for(const [name,rate] of Object.entries(rates)){
+ if(name==='deepseek-flash'||name==='deepseek-v4-pro'){
+  tableRow('prices',[name+'（高峰）',...rate.map(x=>x??"未公布")]);
+  tableRow('prices',[name+'（空闲）',...rate.map(x=>x/2)]);
+  continue;
+ }
  if(discounted.has(name)) tableRow('prices',[name+'（至 11 月 30 日）',2,10,.1]);
  tableRow('prices',[name+(discounted.has(name)?'（12 月 1 日起）':''),...rate.map(x=>x??"未公布")]);
 }
 tableRow('prices',['gemini-3.1-pro（长上下文）',4,18,.4]);
+for(const [name,rate] of Object.entries(longRates)) tableRow('prices',[name+'（长上下文）',...rate]);
 
 const fmt=n=>n.toLocaleString('zh-CN');
 const pct=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'—';
@@ -140,6 +259,54 @@ const fmtToken=n=>{
  if(n>=1e3)return (n/1e3).toFixed(1)+'K';
  return String(n);
 };
+const fmtUsd=n=>'$'+n.toFixed(2);
+const fmtUsdCompact=n=>{
+ if(n>=1e9)return '$'+(n/1e9).toFixed(2)+'B';
+ if(n>=1e6)return '$'+(n/1e6).toFixed(2)+'M';
+ if(n>=1e3)return '$'+(n/1e3).toFixed(2)+'k';
+ return '$'+n.toFixed(2);
+};
+function sourceCostLabel(s,compact=false){
+ if(!s.n) return '$0.00';
+ if(s.missing===s.n) return '待定价';
+ return (compact?fmtUsdCompact:fmtUsd)(s.cost)+(s.missing?'*':'');
+}
+function renderSourceBreakdown(sourceTotals){
+ const statsHost=el('sourceStats');
+ if(statsHost){
+  const cards=[];
+  for(const key of homeSources){
+   const s=sourceTotals.get(key)||{n:0,tokens:0,cost:0,missing:0};
+   const card=document.createElement('div');
+   card.className='sourceStat';card.dataset.source=key;
+   const label=document.createElement('small');
+   label.textContent=sourceName(key)+' · 累计 USD';
+   const value=document.createElement('b');
+   value.textContent=sourceCostLabel(s);
+   const meta=document.createElement('span');
+   meta.textContent=fmtToken(s.tokens)+' token · '+fmt(s.n)+' 响应';
+   card.append(label,value,meta);cards.push(card);
+  }
+  statsHost.replaceChildren(...cards);
+ }
+ const balances=el('sourceBalances');
+ if(balances){
+  const rows=[];
+  for(const key of homeSources){
+   const s=sourceTotals.get(key)||{n:0,tokens:0,cost:0,missing:0};
+   const item=document.createElement('span');
+   item.className='sourceBalance';item.dataset.source=key;
+   item.title=sourceName(key)+' · '+sourceCostLabel(s)+' · '+fmt(s.tokens)+' token · '+fmt(s.n)+' 响应';
+   const label=document.createElement('small');
+   label.textContent=sourceName(key);
+   const value=document.createElement('b');
+   value.textContent=sourceCostLabel(s,true);
+   item.append(label,value);rows.push(item);
+  }
+  balances.dataset.count=String(rows.length);
+  balances.replaceChildren(...rows);
+ }
+}
 let calPop=null,calTarget=null,calMonth=[0,0];
 function closeCal(){calPop?.remove();calPop=null;calTarget=null}
 const pad2=n=>String(n).padStart(2,'0');
@@ -197,6 +364,7 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal()});
 
 let data={rows:[],issues:[]};
+let currentSourceTotals=null;
 let active;
 function todayRange(){
  const now = Date.now() + 8 * 3600000;
@@ -217,25 +385,34 @@ function render(){
  const to=end?Date.parse(end+'+08:00')/1000:Infinity;
  el('range').textContent='当前统计（北京时间）　'+(stamp(start)||'最早记录')+'　至　'+(stamp(end)||'最新记录');
  const groups=new Map();
+ const sourceTotals=new Map(Object.keys(sourceLabels).map(key=>[key,{n:0,tokens:0,cost:0,missing:0}]));
  let total=0,count=0,cost=0,missing=0,sumIn=0,sumOut=0,sumThink=0,sumCache=0,sumRead=0;
  const byThread=floating && el("groupBy")?.value==="thread";
+ const source=floating?(el('sourceBy')?.value||'all'):'all';
  for(const [time,raw,i,o,r,w,t,thread] of data.rows){
   if(time<from || time>=to || (floating && time>Date.now()/1000)) continue;
   const name=modelName(raw);
-  const key=byThread?thread:name;
-  const g=groups.get(key)||{n:0,i:0,o:0,r:0,w:0,t:0,total:0,cost:0,missing:0};
   const tokens=i+o+r+w;
-  g.n++;g.i+=i;g.o+=o;g.r+=r;g.w+=w;g.t+=t;g.total+=tokens;count++;total+=tokens;
-  sumIn+=i;sumOut+=Math.max(0,o-t);sumThink+=t;sumCache+=r+w;sumRead+=r;
+  const src=sourceOf(thread);
+  const st=sourceTotals.get(src)||sourceTotals.get('antigravity');
+  st.n++;st.tokens+=tokens;
   let rate=rates[name];
+  if(name==='deepseek-flash'||name==='deepseek-v4-pro') rate=deepseekRate(name,time);
   if(discounted.has(name) && time<december) rate=[2,10,.1];
   if(name==='gemini-3.1-pro' && i+r+w>200000) rate=[4,18,.4];
-  if(rate && !w && (!r || rate[2]!=null)){
-   const amount=(i*rate[0]+o*rate[1]+r*rate[2])/1e6;
-   g.cost+=amount;cost+=amount;
-  }else{g.missing++;missing++}
+  if(longRates[name] && i+r+w>272000) rate=longRates[name];
+  const amount=rate && !w && (!r || rate[2]!=null)?(i*rate[0]+o*rate[1]+r*rate[2])/1e6:null;
+  if(amount===null) st.missing++; else st.cost+=amount;
+  if(source!=='all' && src!==source) continue;
+  const key=byThread?thread:name;
+  const g=groups.get(key)||{n:0,i:0,o:0,r:0,w:0,t:0,total:0,cost:0,missing:0};
+  g.n++;g.i+=i;g.o+=o;g.r+=r;g.w+=w;g.t+=t;g.total+=tokens;count++;total+=tokens;
+  sumIn+=i;sumOut+=Math.max(0,o-t);sumThink+=t;sumCache+=r+w;sumRead+=r;
+  if(amount===null){g.missing++;missing++}else{g.cost+=amount;cost+=amount}
   groups.set(key,g);
  }
+ currentSourceTotals=sourceTotals;
+ renderSourceBreakdown(sourceTotals);
  el('usage').replaceChildren();
  for(const [name,g] of [...groups].sort((a,b)=>b[1].total-a[1].total)){
   const share=g.total/total;
@@ -246,7 +423,8 @@ function render(){
   const metric=el('sortBy').value;
   el('rankRows').replaceChildren();
   for(const [id,g] of [...groups].sort((a,b)=>b[1][metric]-a[1][metric])){
-   const label=byThread?(data.titles?.[id] || '未命名线程 · '+String(id).slice(0,8)):id;
+   const title=byThread?(data.titles?.[id] || '未命名线程 · '+String(id).slice(0,8)):id;
+   const label=byThread?sourceName(sourceOf(id))+' · '+title:title;
    const rankRow=tableRow('rankRows',[label,g.n===g.missing?'待定价':'$'+g.cost.toFixed(4)+(g.missing?'*':''),fmtToken(g.i),fmtToken(Math.max(0,g.o-g.t)),fmtToken(g.t),fmtToken(g.r+g.w),pct(g.r,g.i+g.r+g.w),fmtToken(g.total)]);
    rankRow.cells[0].title=label;rankRow.cells[7].title=fmt(g.total)+' token';
    rankRow.cells[2].title=fmt(g.i)+' 输入 token';
@@ -267,11 +445,16 @@ function render(){
  el('cost').textContent=(missing && missing===count)?'待定价':'$'+cost.toFixed(2);
  el('msg').textContent=[from>=to?'截止时间须晚于开始时间。':count?'':'所选时段没有用量记录。',missing?'有 '+fmt(missing)+' 个响应缺少完整费率，金额只汇总可估价响应。':'',...data.issues].filter(Boolean).join(' ');
 }
+let loadRequest=0;
 async function load(){
+ const request=++loadRequest;
  try{
- const res=await fetch('/usage.json');if(!res.ok) throw Error(res.status);
- data=await res.json();render();el('status').textContent='本机 · '+data.databases+' 个会话库 · '+new Date().toLocaleTimeString()+' 更新';
- }catch(error){el('status').textContent='读取失败，请检查本机服务后刷新。'}
+ const [rangeStart,rangeEnd]=active||['',''];
+ const res=await fetch(usageUrl(rangeStart,rangeEnd));if(!res.ok) throw Error(res.status);
+ const next=await res.json();
+ if(request!==loadRequest)return;
+ data=next;render();el('status').textContent='本机 · '+data.databases+' 个 Antigravity 会话库'+(data.codexThreads?' · '+data.codexThreads+' 个 Codex 线程':'')+(data.deepseekThreads?' · '+data.deepseekThreads+' 个 DeepSeek 线程':'')+(data.piThreads?' · '+data.piThreads+' 个 Pi 线程':'')+' · '+new Date().toLocaleTimeString()+' 更新';
+ }catch(error){if(request===loadRequest)el('status').textContent='读取失败，请检查本机服务后刷新。'}
 }
 el('filters').onsubmit=event=>{
  event.preventDefault();
@@ -284,24 +467,26 @@ el('filters').onsubmit=event=>{
   el('msg').textContent='请填写完整起止时间，并确保截止时间晚于开始时间。当前统计时段尚未更改。';
   return;
  }
- setRange(start,end,'custom');
+ setRange(start,end,'custom');load();
 };
 el('filters').oninput=()=>{el('msg').textContent='点击「应用时段」更新统计。'};
-el('today').onclick=()=>setRange(...todayRange(),'today');
-el('all').onclick=()=>setRange('','','all');
+el('today').onclick=()=>{setRange(...todayRange(),'today');load();};
+el('all').onclick=()=>{setRange('','','all');load();};
 el('reload').onclick=load;
 const floating = !!window.webkit?.messageHandlers?.orb;
 if(floating){
  document.body.classList.add('floating');
  document.body.insertAdjacentHTML('beforeend', `<aside>
-  <button id="bubble" title="查看用量排行"><span class="orbit" aria-hidden="true"></span><small>累计 USD</small><strong id="balance">…</strong></button>
+  <button id="bubble" title="查看用量排行"><span class="orbit" aria-hidden="true"></span><small>累计 USD</small><span id="sourceBalances" aria-label="按来源累计 USD"></span></button>
   <form id="settings"><header>用量统计<button type="button" id="quit">退出</button></header>
   <label>开始时间 · 北京时间<span class="stamp"><input id="since" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/01 11:00:23" required><button type="button" class="calBtn" data-target="since" title="选择日期" aria-label="选择日期">▦</button></span></label>
+  <fieldset class="homeSourcePicker"><legend>首页显示来源</legend><span class="sourceChecks" data-source-checks></span></fieldset>
   <button type="button" id="openRank">展开用量排行 ↗</button><footer><button type="button" id="now">从现在开始</button><button type="submit">保存</button></footer></form>
   <div id="rankPanel"><div id="dust" aria-hidden="true"></div><header><h2>用量排行</h2><span class="headActions"><button id="openSettings">设置</button><button id="closeRank">收起</button></span></header>
   <form id="period"><label>开始 · 北京时间<span class="stamp"><input id="rankStart" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/01 11:00:23" required><button type="button" class="calBtn" data-target="rankStart" title="选择日期" aria-label="选择日期">▦</button></span></label><label>截止 · 留空持续统计<span class="stamp"><input id="until" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY/MM/DD HH:MM:SS" title="例：2026/11/24 12:30:00，留空表示持续统计"><button type="button" class="calBtn" data-target="until" title="选择日期" aria-label="选择日期">▦</button></span></label><button>应用</button></form>
-  <output id="rankTotal"><strong id="rankUsd"></strong><small id="rankTokens"></small></output><div id="rankSplit"></div><nav><select id="groupBy" aria-label="分组"><option value="model">按模型</option><option value="thread">按聊天线程</option></select><select id="sortBy" aria-label="排序"><option value="cost">按 USD 从高到低</option><option value="total">按 token 从高到低</option></select></nav><div id="ranknote"></div>
+  <output id="rankTotal"><strong id="rankUsd"></strong><small id="rankTokens"></small></output><div id="rankSplit"></div><nav><select id="groupBy" aria-label="分组"><option value="model">按模型</option><option value="thread">按聊天线程</option></select><select id="sourceBy" aria-label="来源"><option value="all">全部来源</option><option value="antigravity">Antigravity</option><option value="codex">Codex</option><option value="deepseek">DeepSeek</option><option value="pi">Pi</option></select><select id="sortBy" aria-label="排序"><option value="cost">按 USD 从高到低</option><option value="total">按 token 从高到低</option></select></nav><div id="ranknote"></div>
   <div class="scroll"><table><thead><tr><th id="rankName">模型</th><th>估算 USD</th><th title="未缓存输入 token">输入</th><th title="回复 token（不含思考）">输出</th><th title="思考 token，单独计入总量">思考</th><th title="缓存读写 token">缓存</th><th title="缓存命中率 = 缓存读取 / (输入 + 缓存读写)">命中</th><th>总 token</th></tr></thead><tbody id="rankRows"></tbody></table></div></div></aside>`);
+ renderHomeSourceChecks();
  const orbit=document.querySelector('.orbit');
  for(let i=0;i<72;i++){
   const dot=document.createElement('i');
@@ -333,22 +518,33 @@ if(floating){
   window.webkit.messageHandlers.orb.postMessage(open?'expand':'collapse');
  }
  window.expand=expand;
+ function bubbleError(text){
+  const host=el('sourceBalances');
+  if(host){
+   const span=document.createElement('span');span.className='bubbleError';span.textContent=text;
+   host.replaceChildren(span);
+  }
+  el('bubble').title=text;
+ }
  function show(){
   render();
   const incomplete=el('msg').textContent.includes('缺少完整费率')||data.issues.length;
-  el('balance').textContent=data.issues.includes('用量数据不完整')?'数据暂缺':el('cost').textContent+(incomplete?'*':'');
-  el('bubble').title='北京时间 '+stamp(start)+' 起 · 按量参考价值'+(incomplete?' · 数据不完整':'');
+  const details=currentSourceTotals?homeSources.map(key=>[key,currentSourceTotals.get(key)]).filter(([,s])=>s).map(([key,s])=>sourceName(key)+' '+sourceCostLabel(s)).join(' · '):'';
+  el('bubble').title='北京时间 '+stamp(start)+' 起 · '+(details||'按来源累计 USD')+(incomplete?' · 数据不完整':'');
  }
- let refreshing=false;
+ let refreshing=false,pendingRefresh=false;
  async function refresh(){
-  if(refreshing)return;
+  if(refreshing){pendingRefresh=true;return}
   refreshing=true;
-  try{
-   const response=await fetch('/usage.json');
-   if(!response.ok)throw Error();
-   data=await response.json();show();
-  }catch{el('balance').textContent='读取失败'}
-  finally{refreshing=false}
+  do{
+   pendingRefresh=false;
+   try{
+    const response=await fetch(usageUrl(start,end));
+    if(!response.ok)throw Error();
+    data=await response.json();show();
+   }catch{bubbleError('读取失败')}
+  }while(pendingRefresh);
+  refreshing=false;
  }
  const openRank=()=>{
   document.body.classList.remove('editing');
@@ -360,7 +556,7 @@ if(floating){
  el('closeRank').onclick=()=>{
   window.webkit.messageHandlers.orb.postMessage('closeRank');
  };
- el('groupBy').onchange=el('sortBy').onchange=show;
+ el('groupBy').onchange=el('sourceBy').onchange=el('sortBy').onchange=show;
  el('period').onsubmit=e=>{
   e.preventDefault();
   const first=parseStamp(el('rankStart').value);
@@ -371,7 +567,7 @@ if(floating){
   if(last && first>=last){
    el('until').setCustomValidity('截止时间必须晚于开始时间');el('until').reportValidity();return;
   }
-  apply(first,last);show();
+  apply(first,last);show();refresh();
  };
  el('period').oninput=()=>el('until').setCustomValidity('');
  el('settings').onsubmit=e=>{
@@ -385,14 +581,15 @@ if(floating){
  if(location.hash==='#rank')document.body.classList.add('ranking');
  window.addEventListener('storage',event=>{
   if(event.key!=='orbStart' && event.key!=='orbEnd')return;
-  apply(localStorage.getItem('orbStart')||start,localStorage.getItem('orbEnd')||'');show();
+  apply(localStorage.getItem('orbStart')||start,localStorage.getItem('orbEnd')||'');show();refresh();
  });
  apply(start,end);refresh();setInterval(refresh,5000);
 }else{
 const saved=new URLSearchParams(location.hash.slice(1));
-if(saved.get('mode')==='all') el('all').click();
+if(saved.get('mode')==='all') setRange('','','all');
 else if(saved.get('mode')==='custom' && ['start','end'].every(k=>/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(saved.get(k))) && saved.get('start')<saved.get('end')) setRange(saved.get('start'),saved.get('end'),'custom');
-else el('today').click();
+else setRange(...todayRange(),'today');
+renderHomeSourceChecks();
 load();setInterval(load,60000);
 }
 </script></html>
